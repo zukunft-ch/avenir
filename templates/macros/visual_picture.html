@@ -1,4 +1,4 @@
-{% macro figure(visual, catalog, lang, loading, priority, sizes) %}
+{% component visual_picture.figure(visual, catalog, lang, loading, priority, sizes) %}
 <figure class="hero-visual">
   <picture>
     <source type="image/avif" srcset="{{ get_url(path='visuals/' ~ visual.slot ~ '-600.avif') }} 600w, {{ get_url(path='visuals/' ~ visual.slot ~ '-960.avif') }} 960w, {{ get_url(path='visuals/' ~ visual.slot ~ '-1536.avif') }} 1536w" sizes="{{ sizes }}">
@@ -7,4 +7,4 @@
   </picture>
   <figcaption><span>{{ catalog.captions[lang] }}</span> <span>{{ catalog.notes[lang] }}</span></figcaption>
 </figure>
-{% endmacro %}
+{% endcomponent visual_picture.figure %}

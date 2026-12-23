@@ -1,5 +1,5 @@
 {# Semantic lists keep the diagrams readable without CSS or JavaScript. #}
-{% macro flow(steps, label) %}
+{% component visual_guide.flow(steps, label) %}
 <ol class="visual-flow" aria-label="{{ label }}" role="list">
   {% for step in steps %}
   <li class="visual-flow__step">
@@ -10,9 +10,9 @@
   </li>
   {% endfor %}
 </ol>
-{% endmacro %}
+{% endcomponent visual_guide.flow %}
 
-{% macro evidence(items, label) %}
+{% component visual_guide.evidence(items, label) %}
 <ul class="evidence-guide" aria-label="{{ label }}" role="list">
   {% for item in items %}
   {% set strength = 4 - loop.index %}
@@ -25,4 +25,4 @@
   </li>
   {% endfor %}
 </ul>
-{% endmacro %}
+{% endcomponent visual_guide.evidence %}

@@ -1,10 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/visual.html" as visual %}
-{% import "macros/join_form.html" as join %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -15,7 +12,7 @@
     {% if page.description %}
     <p class="page-hero__desc">{{ page.description }}</p>
     {% endif %}
-    {{ visual::hero(url=page.permalink, lang=lang) }}
+    {{ <visual.hero url={page.permalink} lang={lang} /> }}
   </div>
 </section>
 
@@ -84,7 +81,7 @@
       </script>
       {% endif %}
       {% if sec.shortcode is defined and sec.shortcode == "join_form" and page.extra.join is defined %}
-      {{ join::form(j=page.extra.join, cfg=config.extra, lang=lang) }}
+      {{ <join_form.form j={page.extra.join} cfg={config.extra} lang={lang} /> }}
       {% endif %}
       {% if sec.link_text is defined %}
       <a class="btn btn--outline" href="{{ sec.link }}">{{ sec.link_text }}</a>

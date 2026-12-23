@@ -1,10 +1,9 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% set f = page.extra.founder %}
-{% set base = config.base_url | trim_end_matches(pat='/') %}
+{% set base = config.base_url | trim_end(pat='/') %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

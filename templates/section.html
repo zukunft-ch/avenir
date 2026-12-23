@@ -14,7 +14,7 @@
 {# ===== Article listing ===== #}
 <section class="canvas canvas--content">
   <div class="container container--narrow">
-    {% set pages = paginator.pages | default(value=section.pages) %}
+    {% set pages = paginator?.pages | default(value=section.pages) %}
     {% if pages | length > 0 %}
       <div class="section-list" role="list" aria-label="{{ section.title }}">
         {% for page in pages %}

@@ -1,8 +1,6 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/evidence.html" as evidence %}
 
-{% block head_extra %}{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}{% endblock %}
+{% block head_extra %}{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}{% endblock %}
 
 {% block content %}
 {# Dossiers: the evidence behind each of the 13 pillars, in programme order (from programm chapters). #}
@@ -18,14 +16,14 @@
 <section class="canvas layer" aria-label="{{ page.title }}">
   <div class="container">
     <div class="dossier-grid">
-      {% for c in prog.extra.chapters %}
-      {% set key = c.link | trim_start_matches(pat="@/") | trim_end_matches(pat=".md") %}
+      {% for c in prog.extra?.chapters %}
+      {% set key = c.link | trim_start(pat="@/") | trim_end(pat=".md") %}
       <article class="dossier reveal-up" id="dossier-{{ key }}">
         <header class="dossier__head">
           <h2 class="dossier__title"><a href="{{ get_url(path=c.link, lang=lang) }}">{{ c.title }}</a></h2>
-          <span class="dossier__hex">{{ evidence::has(pillar=key, lang=lang) | trim }} {{ page.extra.items_label }}</span>
+          <span class="dossier__hex">{{ <evidence.has pillar={key} lang={lang} /> | trim }} {{ page.extra.items_label }}</span>
         </header>
-        {{ evidence::block(pillar=key, lang=lang, compact=true) }}
+        {{ <evidence.block pillar={key} lang={lang} compact={true} /> }}
       </article>
       {% endfor %}
     </div>

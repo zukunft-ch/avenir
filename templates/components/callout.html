@@ -1,4 +1,6 @@
+{% component callout(title="", type="") %}
 <div class="callout{% if type %} callout--{{ type }}{% endif %}">
   {% if title %}<p class="callout__title">{{ title }}</p>{% endif %}
   {{ body }}
 </div>
+{% endcomponent callout %}

@@ -1,11 +1,10 @@
-{% import "macros/brand.html" as brandmark %}
-{% macro footer(lang) %}
+{% component footer.footer(lang, @config) %}
 {% if lang == "fr" %}{% set brand = "Le Futur" %}{% elif lang == "it" %}{% set brand = "Il Futuro" %}{% elif lang == "en" %}{% set brand = "The Future" %}{% else %}{% set brand = "Die Zukunft" %}{% endif %}
 <footer class="canvas footer">
   <div class="footer__main">
     {# ---- Left: brandtype + description ---- #}
     <div class="footer__about">
-      <a class="footer__wordmark wm" href="{{ get_url(path='@/_index.md', lang=lang) }}">{{ brandmark::wordmark(lang=lang) }}</a>
+      <a class="footer__wordmark wm" href="{{ get_url(path='@/_index.md', lang=lang) }}">{{ <brand.wordmark lang={lang} /> }}</a>
       <p class="footer__subline">{{ trans(key="brand_subline", lang=lang) }}</p>
       <p class="footer__desc">{{ trans(key="footer_about", lang=lang) }}</p>
       <p class="footer__contact">
@@ -74,4 +73,4 @@
     </p>
   </div>
 </footer>
-{% endmacro %}
+{% endcomponent footer.footer %}

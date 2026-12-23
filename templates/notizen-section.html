@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/notecard.html" as notecard %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=section.title, url=section.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={section.title} url={section.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -23,17 +21,17 @@
   <div class="container">
     {% if pages | length > 0 %}
     {% set_global pillars = [] %}
-    {% for p in pages %}{% if p.extra.pillar and p.extra.pillar not in pillars %}{% set_global pillars = pillars | concat(with=p.extra.pillar) %}{% endif %}{% endfor %}
+    {% for p in pages %}{% if p.extra?.pillar and p.extra?.pillar not in pillars %}{% set_global pillars = [...pillars, p.extra?.pillar] %}{% endif %}{% endfor %}
     <div class="notes-filter" role="group" aria-label="{{ section.title }}" hidden>
       <button type="button" class="notes-filter__chip is-active" data-filter="" aria-pressed="true">{{ trans(key="lab_filter_all", lang=lang) }} <span>{{ pages | length }}</span></button>
       {% for pk in pillars %}
       {% if lang == "de" %}{% set pp = pk ~ ".md" %}{% else %}{% set pp = pk ~ "." ~ lang ~ ".md" %}{% endif %}
       {% set pt = get_page(path=pp) %}
-      <button type="button" class="notes-filter__chip" data-filter="{{ pk }}" aria-pressed="false">{{ pt.title }} <span>{{ pages | filter(attribute="extra.pillar", value=pk) | length }}</span></button>
+      <button type="button" class="notes-filter__chip" data-filter="{{ pk }}" aria-pressed="false">{{ pt.title }} <span>{{ [x for x in pages if x.extra?.pillar == pk] | length }}</span></button>
       {% endfor %}
     </div>
     <div class="notes-grid">
-      {% for page in pages %}{{ notecard::card(page=page, lang=lang) }}{% endfor %}
+      {% for page in pages %}{{ <notecard.card page={page} lang={lang} /> }}{% endfor %}
     </div>
     {% else %}
     <p>{{ trans(key="news_empty", lang=lang) }}</p>

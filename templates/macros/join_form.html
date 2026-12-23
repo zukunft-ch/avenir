@@ -6,7 +6,7 @@
         empty = amount not shown) and membership_exclusive (true = the applicant must
         declare not to be a member of another party, statutes Art. 3 Abs. 3).
 #}
-{% macro form(j, cfg, lang) %}
+{% component join_form.form(j, cfg, lang) %}
 <div class="glass-card">
   <form class="contact-form join-form" id="join-form" novalidate>
     {% if j.intro %}<p class="join-form__intro">{{ j.intro }}</p>{% endif %}
@@ -180,4 +180,4 @@
   });
 })();
 </script>
-{% endmacro %}
+{% endcomponent join_form.form %}

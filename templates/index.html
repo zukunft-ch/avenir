@@ -1,9 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/icons.html" as icons %}
-{% import "macros/pin.html" as pin %}
-{% import "macros/brand.html" as brandmark %}
-{% import "macros/maps.html" as maps %}
-{% import "macros/visual.html" as visual %}
 
 {% block title %}{{ section.title | default(value=section.extra.hero_title | default(value=config.title)) }}{% endblock %}
 
@@ -23,7 +18,7 @@
 {% if lang == "fr" %}{% set brand = "Le Futur." %}{% elif lang == "it" %}{% set brand = "Il Futuro." %}{% elif lang == "en" %}{% set brand = "The Future." %}{% else %}{% set brand = "Die Zukunft." %}{% endif %}
 {% if lang == "de" %}{% set mpath = "manifest.md" %}{% else %}{% set mpath = "manifest." ~ lang ~ ".md" %}{% endif %}
 {% set manifest = get_page(path=mpath) %}
-{% set theses = manifest.extra.theses | default(value=[]) %}
+{% set theses = manifest.extra?.theses | default(value=[]) %}
 {% set news = get_section(path="aktuelles/_index.md", lang=lang) %}
 {% set notes = get_section(path="zukunftslabor/notizen/_index.md", lang=lang) %}
 {% set home_url = get_url(path='@/_index.md', lang=lang) %}
@@ -34,7 +29,7 @@
   <div class="lede__inner">
     <p class="eyebrow lede__kicker">{{ x.hero_descriptor }}</p>
     <h1 class="lede__title" id="lede-title">
-      <span class="lede__brand wm">{{ brandmark::wordmark(lang=lang) }}</span>
+      <span class="lede__brand wm">{{ <brand.wordmark lang={lang} /> }}</span>
       <span class="lede__claim">{{ x.hero_claim }}</span>
     </h1>
     <p class="lede__lead">{{ x.hero_lead }}</p>
@@ -53,12 +48,12 @@
 
   {# Ambient annotations: true facts attached to the lattice, desktop only #}
   <p class="lede__annot lede__annot--a" aria-hidden="true"><span>47.5596° N · 7.5886° E</span><span>Basel</span></p>
-  <p class="lede__annot lede__annot--b" aria-hidden="true"><span>{{ trans(key="manifest_version", lang=lang) }} {{ manifest.extra.version }}</span><span>DE · FR · IT · EN</span></p>
+  <p class="lede__annot lede__annot--b" aria-hidden="true"><span>{{ trans(key="manifest_version", lang=lang) }} {{ manifest.extra?.version }}</span><span>DE · FR · IT · EN</span></p>
 
   <div class="lede__foot">
     {% if news.pages | length > 0 %}{% set latest = news.pages | first %}
     <a class="lede__pinned" href="{{ latest.permalink }}">
-      <span class="lede__pinned-label">{{ pin::icon() }} {{ trans(key="pinned_by_us", lang=lang) }}</span>
+      <span class="lede__pinned-label">{{ <pin.icon /> }} {{ trans(key="pinned_by_us", lang=lang) }}</span>
       <span class="lede__pinned-title">{{ latest.title }}</span>
     </a>
     {% endif %}
@@ -73,9 +68,9 @@
 {# ===== 0x0001 · Ebene 1 — Thesen ===== #}
 {% if config.extra.visuals_catalog is defined %}
 <div class="visual-stories container">
-  {{ visual::story(slot="vision-06-zeit", lang=lang, label_key="nav_vision") }}
-  {{ visual::story(slot="pillar-stadte-wohnen", lang=lang, label_key="nav_stadte_wohnen") }}
-  {{ visual::story(slot="pillar-robotik", lang=lang, label_key="nav_robotik") }}
+  {{ <visual.story slot="vision-06-zeit" lang={lang} label_key="nav_vision" /> }}
+  {{ <visual.story slot="pillar-stadte-wohnen" lang={lang} label_key="nav_stadte_wohnen" /> }}
+  {{ <visual.story slot="pillar-robotik" lang={lang} label_key="nav_robotik" /> }}
 </div>
 {% endif %}
 
@@ -95,7 +90,7 @@
           <span class="thesis-row__title">{{ t.title }}</span>
           <span class="thesis-row__arrow" aria-hidden="true">→</span>
         </a>
-        {{ pin::button(url=manifest.permalink, hex=t.hex, title=t.title, page=manifest.title, lang=lang) }}
+        {{ <pin.button url={manifest.permalink} hex={t.hex} title={t.title} page={manifest.title} lang={lang} /> }}
       </li>
       {% endfor %}
     </ol>
@@ -116,7 +111,7 @@
     <div class="changes__grid">
       {% for item in x.changes %}
       <article class="change-tile reveal-up reveal-delay-{{ loop.index }}">
-        <span class="change-tile__icon">{{ icons::icon(name=item.icon) }}</span>
+        <span class="change-tile__icon">{{ <icons.icon name={item.icon} /> }}</span>
         <h3 class="change-tile__title">{{ item.title }}</h3>
         <p class="change-tile__text">{{ item.text }}</p>
       </article>
@@ -144,11 +139,11 @@
       <li class="pillar-cell reveal-up">
         <a class="pillar-cell__link" href="{{ purl }}">
           <span class="pillar-cell__hex">{{ item.hex }}</span>
-          <span class="pillar-cell__icon">{{ icons::icon(name=item.icon) }}</span>
+          <span class="pillar-cell__icon">{{ <icons.icon name={item.icon} /> }}</span>
           <span class="pillar-cell__title">{{ item.title }}</span>
           <span class="pillar-cell__text">{{ item.text }}</span>
         </a>
-        {{ pin::button(url=purl, hex=item.hex ~ "00", title=item.title, page=trans(key="nav_programm", lang=lang), lang=lang) }}
+        {{ <pin.button url={purl} hex={item.hex ~ "00"} title={item.title} page={trans(key="nav_programm", lang=lang)} lang={lang} /> }}
       </li>
       {% endfor %}
     </ul>
@@ -169,7 +164,7 @@
     <ol class="horizon__track">
       {% for step in x.timeline %}
       <li class="horizon__step{% if loop.first %} is-now{% endif %} reveal-up reveal-delay-{{ loop.index }}" style="--i: {{ loop.index }}">
-        <div class="horizon__tile horizon__tile--{{ step.map | default(value='none') }}">{% if step.map %}{{ maps::map(name=step.map) }}{% endif %}{% if step.area %}<span class="horizon__area">{{ step.area }}</span>{% endif %}{% if step.reach %}<span class="horizon__reach">{{ step.reach }}</span>{% endif %}</div>
+        <div class="horizon__tile horizon__tile--{{ step.map | default(value='none') }}">{% if step.map %}{{ <maps.map name={step.map} /> }}{% endif %}{% if step.area %}<span class="horizon__area">{{ step.area }}</span>{% endif %}{% if step.reach %}<span class="horizon__reach">{{ step.reach }}</span>{% endif %}</div>
         <p class="horizon__phase">{{ step.phase }}{% if loop.first %} <span class="horizon__now">{{ trans(key="horizon_now", lang=lang) }}</span>{% endif %}</p>
         <h3 class="horizon__title">{{ step.title }}</h3>
         <p class="horizon__text">{{ step.text }}</p>

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -83,11 +82,11 @@
     </header>
     {% set notes = get_section(path="zukunftslabor/notizen/_index.md", lang=lang) %}
     <ol class="corrlog">
-      {% for n in notes.pages %}{% if n.extra.changelog %}
+      {% for n in notes.pages %}{% if n.extra?.changelog %}
       <li class="corrlog__note">
         <a class="corrlog__title" href="{{ n.permalink }}#changelog">{{ n.title }}</a>
-        {% if n.extra.review %}<span class="review--{{ n.extra.review.status }} corrlog__status"><span class="review__status">{{ trans(key="lab_status_" ~ n.extra.review.status, lang=lang) }}</span></span>{% endif %}
-        <ul>{% for c in n.extra.changelog | reverse %}<li><time datetime="{{ c.date }}">{{ c.date | date(format="%d.%m.%Y") }}</time> {{ c.text }}</li>{% endfor %}</ul>
+        {% if n.extra?.review %}<span class="review--{{ n.extra?.review?.status }} corrlog__status"><span class="review__status">{{ trans(key="lab_status_" ~ n.extra?.review?.status, lang=lang) }}</span></span>{% endif %}
+        <ul>{% for c in n.extra?.changelog | reverse %}<li><time datetime="{{ c.date }}">{{ c.date | date(format="%d.%m.%Y") }}</time> {{ c.text }}</li>{% endfor %}</ul>
       </li>
       {% endif %}{% endfor %}
     </ol>

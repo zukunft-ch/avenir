@@ -1,3 +1,4 @@
+{% component newsletter_form(lang) %}
 <div class="glass-card">
   <form class="newsletter-form" id="newsletter-form-sc" novalidate>
     <label for="newsletter-email-sc" class="sr-only">{{ trans(key='label_email', lang=lang) }}</label>
@@ -44,3 +45,4 @@
   });
 })();
 </script>
+{% endcomponent newsletter_form %}

@@ -1,57 +1,56 @@
-{% import "macros/visual_picture.html" as visual_picture %}
 {# Optional site-owned catalogue: the shared theme also works without visuals. #}
-{% macro hero(url, lang) %}
+{% component visual.hero(url, lang, @config) %}
 {% if config.extra.visuals_catalog is defined %}
 {% set catalog = load_data(path=config.extra.visuals_catalog) %}
 {% for visual in catalog.images %}
 {% set visual_url = get_url(path=visual.page, lang=lang) %}
 {% if url == visual_url %}
-{{ visual_picture::figure(visual=visual, catalog=catalog, lang=lang, loading="eager", priority="high", sizes="(min-width: 1440px) 648px, (min-width: 1100px) calc(50vw - 72px), (max-width: 500px) calc(100vw - 40px), 92vw") }}
+{{ <visual_picture.figure visual={visual} catalog={catalog} lang={lang} loading="eager" priority="high" sizes="(min-width: 1440px) 648px, (min-width: 1100px) calc(50vw - 72px), (max-width: 500px) calc(100vw - 40px), 92vw" /> }}
 {% endif %}
 {% endfor %}
 {% endif %}
-{% endmacro %}
+{% endcomponent visual.hero %}
 
 
 
-{% macro story(slot, lang, label_key, target="") %}
+{% component visual.story(slot, lang, label_key, target="", @config) %}
 {% if config.extra.visuals_catalog is defined %}
 {% set catalog = load_data(path=config.extra.visuals_catalog) %}
 {% for visual in catalog.images %}
 {% if visual.slot == slot %}
 {% if target %}{% set story_path = target %}{% else %}{% set story_path = visual.page %}{% endif %}
 <article class="visual-story">
-  {{ visual_picture::figure(visual=visual, catalog=catalog, lang=lang, loading="lazy", priority="auto", sizes="(min-width: 1440px) 432px, (min-width: 769px) 30vw, (max-width: 500px) calc(100vw - 40px), 92vw") }}
+  {{ <visual_picture.figure visual={visual} catalog={catalog} lang={lang} loading="lazy" priority="auto" sizes="(min-width: 1440px) 432px, (min-width: 769px) 30vw, (max-width: 500px) calc(100vw - 40px), 92vw" /> }}
   <a class="visual-story__link link-arrow" href="{{ get_url(path=story_path, lang=lang) }}">{{ trans(key=label_key, lang=lang) }}</a>
 </article>
 {% endif %}
 {% endfor %}
 {% endif %}
-{% endmacro %}
+{% endcomponent visual.story %}
 
-{% macro scene(slot, lang, sizes="(min-width: 1440px) 427px, (min-width: 993px) 30vw, (min-width: 577px) 44vw, (max-width: 500px) calc(100vw - 40px), 92vw") %}
+{% component visual.scene(slot, lang, sizes="(min-width: 1440px) 427px, (min-width: 993px) 30vw, (min-width: 577px) 44vw, (max-width: 500px) calc(100vw - 40px), 92vw", @config) %}
 {% if config.extra.visuals_catalog is defined %}
 {% set catalog = load_data(path=config.extra.visuals_catalog) %}
 {% for visual in catalog.images %}
 {% if visual.slot == slot %}
-{{ visual_picture::figure(visual=visual, catalog=catalog, lang=lang, loading="lazy", priority="auto", sizes=sizes) }}
+{{ <visual_picture.figure visual={visual} catalog={catalog} lang={lang} loading="lazy" priority="auto" sizes={sizes} /> }}
 {% endif %}
 {% endfor %}
 {% endif %}
-{% endmacro %}
+{% endcomponent visual.scene %}
 
-{% macro chapter(path, lang) %}
+{% component visual.chapter(path, lang, @config) %}
 {% if config.extra.visuals_catalog is defined %}
 {% set catalog = load_data(path=config.extra.visuals_catalog) %}
 {% for visual in catalog.images %}
 {% if visual.page == path %}
-{{ visual_picture::figure(visual=visual, catalog=catalog, lang=lang, loading="lazy", priority="auto", sizes="(min-width: 1100px) 320px, (min-width: 769px) 28vw, (max-width: 500px) calc(100vw - 88px), 80vw") }}
+{{ <visual_picture.figure visual={visual} catalog={catalog} lang={lang} loading="lazy" priority="auto" sizes="(min-width: 1100px) 320px, (min-width: 769px) 28vw, (max-width: 500px) calc(100vw - 88px), 80vw" /> }}
 {% endif %}
 {% endfor %}
 {% endif %}
-{% endmacro %}
+{% endcomponent visual.chapter %}
 
-{% macro interlude(hex, lang) %}
+{% component visual.interlude(hex, lang, @config) %}
 {% if config.extra.visuals_catalog is defined %}
 {% set catalog = load_data(path=config.extra.visuals_catalog) %}
 {% if catalog.manifest_interludes is defined %}
@@ -60,7 +59,7 @@
 <div class="manifest-interlude container">
   {% for visual in catalog.images %}
   {% if visual.slot == interlude.slot %}
-  {{ visual_picture::figure(visual=visual, catalog=catalog, lang=lang, loading="lazy", priority="auto", sizes="(min-width: 1440px) 1200px, 90vw") }}
+  {{ <visual_picture.figure visual={visual} catalog={catalog} lang={lang} loading="lazy" priority="auto" sizes="(min-width: 1440px) 1200px, 90vw" /> }}
   {% endif %}
   {% endfor %}
 </div>
@@ -68,4 +67,4 @@
 {% endfor %}
 {% endif %}
 {% endif %}
-{% endmacro %}
+{% endcomponent visual.interlude %}
