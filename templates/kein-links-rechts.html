@@ -18,16 +18,16 @@
 
 {# ===== Section 0: thesis with 5 axes ===== #}
 {% if page.extra.sections is defined and page.extra.sections | length > 0 %}
-{% set sec = page.extra.sections[0] %}
-<section class="canvas canvas--content" aria-label="{{ sec.title }}">
+{% set first_sec = page.extra.sections[0] %}
+<section class="canvas canvas--content" aria-label="{{ first_sec.title }}">
   <div class="container container--narrow">
-    <h2>{{ sec.title }}</h2>
-    {% if sec.text is defined and sec.text %}
-    <p>{{ sec.text | safe }}</p>
+    <h2>{{ first_sec.title }}</h2>
+    {% if first_sec.text is defined and first_sec.text %}
+    <p>{{ first_sec.text | safe }}</p>
     {% endif %}
-    {% if sec.points is defined %}
+    {% if first_sec.points is defined %}
     <ul>
-      {% for point in sec.points %}
+      {% for point in first_sec.points %}
       <li>{{ point | safe }}</li>
       {% endfor %}
     </ul>
