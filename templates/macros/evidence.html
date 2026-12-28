@@ -1,28 +1,27 @@
-{% import "macros/spark.html" as spark %}
 {#
   Evidence from the Zukunftslabor for one pillar: notes whose extra.pillar matches,
   plus monitor indicators with the same pillar. Notes fall back to German when a
   translation does not exist yet (marked as such).
 #}
-{% macro block(pillar, lang, compact=false) %}
+{% component evidence.block(pillar, lang, compact=false) %}
 {% set notes_l = get_section(path="zukunftslabor/notizen/_index.md", lang=lang) %}
 {% set notes_de = get_section(path="zukunftslabor/notizen/_index.md") %}
 {% set_global found = [] %}
-{% for p in notes_l.pages %}{% if p.extra.pillar == pillar %}{% set_global found = found | concat(with=p) %}{% endif %}{% endfor %}
+{% for p in notes_l.pages %}{% if p.extra?.pillar == pillar %}{% set_global found = [...found, p] %}{% endif %}{% endfor %}
 {% set_global fallback = false %}
 {% if found | length == 0 and lang != "de" %}
-  {% for p in notes_de.pages %}{% if p.extra.pillar == pillar %}{% set_global found = found | concat(with=p) %}{% set_global fallback = true %}{% endif %}{% endfor %}
+  {% for p in notes_de.pages %}{% if p.extra?.pillar == pillar %}{% set_global found = [...found, p] %}{% set_global fallback = true %}{% endif %}{% endfor %}
 {% endif %}
 {% set m = load_data(path="data/monitor.toml") %}
 {% set_global inds = [] %}
-{% for i in m.indicator %}{% if i.pillar == pillar %}{% set_global inds = inds | concat(with=i) %}{% endif %}{% endfor %}
+{% for i in m.indicator %}{% if i.pillar == pillar %}{% set_global inds = [...inds, i] %}{% endif %}{% endfor %}
 {% set monitor_url = get_url(path="@/zukunftslabor/monitor.md", lang=lang) %}
 {% if found | length > 0 or inds | length > 0 %}
   {% if found | length > 0 %}
   <ul class="evidence-list">
     {% for p in found %}
     <li><a class="evidence-item" href="{{ p.permalink }}">
-      <span class="evidence-item__meta">{{ p.date | date(format="%d.%m.%Y") }} · {% if p.extra.evidence == "stark" %}{{ trans(key="lab_evidence_strong", lang=lang) }}{% else %}{{ trans(key="lab_evidence_medium", lang=lang) }}{% endif %}{% if fallback %} · {{ trans(key="lab_in_german", lang=lang) }}{% endif %}</span>
+      <span class="evidence-item__meta">{{ p.date | date(format="%d.%m.%Y") }} · {% if p.extra?.evidence == "stark" %}{{ trans(key="lab_evidence_strong", lang=lang) }}{% else %}{{ trans(key="lab_evidence_medium", lang=lang) }}{% endif %}{% if fallback %} · {{ trans(key="lab_in_german", lang=lang) }}{% endif %}</span>
       <span class="evidence-item__title">{{ p.title }}</span>
       {% if not compact and p.description %}<span class="evidence-item__text">{{ p.description }}</span>{% endif %}
     </a></li>
@@ -37,17 +36,17 @@
 {% elif compact %}
   <p class="dossier__empty">{{ trans(key="lab_no_evidence", lang=lang) }}</p>
 {% endif %}
-{% endmacro block %}
+{% endcomponent evidence.block %}
 
-{% macro has(pillar, lang) %}{% set notes_de = get_section(path="zukunftslabor/notizen/_index.md") %}{% set m = load_data(path="data/monitor.toml") %}{% set_global n = 0 %}{% for p in notes_de.pages %}{% if p.extra.pillar == pillar %}{% set_global n = n + 1 %}{% endif %}{% endfor %}{% for i in m.indicator %}{% if i.pillar == pillar %}{% set_global n = n + 1 %}{% endif %}{% endfor %}{{ n }}{% endmacro has %}
+{% component evidence.has(pillar, lang) %}{% set notes_de = get_section(path="zukunftslabor/notizen/_index.md") %}{% set m = load_data(path="data/monitor.toml") %}{% set_global n = 0 %}{% for p in notes_de.pages %}{% if p.extra?.pillar == pillar %}{% set_global n = n + 1 %}{% endif %}{% endfor %}{% for i in m.indicator %}{% if i.pillar == pillar %}{% set_global n = n + 1 %}{% endif %}{% endfor %}{{ n }}{% endcomponent evidence.has %}
 
 {#
   Hero stat for a pillar page: the first Zukunftsmonitor indicator tagged with this pillar, as a big
   number with its sparkline and target. Renders nothing when the pillar has no indicator.
 #}
-{% macro hero_stat(pillar, lang) %}
+{% component evidence.hero_stat(pillar, lang) %}
 {%- set m = load_data(path="data/monitor.toml") -%}
-{%- set inds = m.indicator | filter(attribute="pillar", value=pillar) -%}
+{%- set inds = [x for x in m.indicator if x.pillar == pillar] -%}
 {%- if inds | length > 0 -%}
 {%- set ind = inds | first -%}
 {%- set latest = ind.series | last -%}
@@ -57,13 +56,13 @@
   <p class="hero-stat__eyebrow">{{ trans(key="lab_hero_stat", lang=lang) }} · <a href="{{ mon_path }}#mon-{{ ind.id }}">{{ trans(key="lab_monitor", lang=lang) }} →</a></p>
   <div class="hero-stat__body">
     <div class="hero-stat__num">
-      <p class="hero-stat__value">{% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | as_str | replace(from=".", to=dec) }}{% endif %}<span class="hero-stat__year">{{ latest.year | int }}</span></p>
+      <p class="hero-stat__value">{% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | str | replace(from=".", to=dec) }}{% endif %}<span class="hero-stat__year">{{ latest.year | int }}</span></p>
       <p class="hero-stat__title">{{ ind.title[lang] }}</p>
       <p class="hero-stat__unit">{{ ind.unit[lang] }}</p>
-      {% if ind.target %}<p class="hero-stat__goal"><span>{{ trans(key="lab_target", lang=lang) }}</span> {{ ind.target.label[lang] }}</p>{% endif %}
+      {% if ind.target %}<p class="hero-stat__goal"><span>{{ trans(key="lab_target", lang=lang) }}</span> {{ ind.target?.label[lang] }}</p>{% endif %}
     </div>
-    <div class="hero-stat__spark">{{ spark::spark(ind=ind, lang=lang, w=520, h=150, target_label=trans(key="lab_target", lang=lang)) }}</div>
+    <div class="hero-stat__spark">{{ <spark.spark ind={ind} lang={lang} w={520} h={150} target_label={trans(key="lab_target", lang=lang)} /> }}</div>
   </div>
 </aside>
 {%- endif -%}
-{% endmacro hero_stat %}
+{% endcomponent evidence.hero_stat %}

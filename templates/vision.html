@@ -1,11 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/pin.html" as pin %}
-{% import "macros/visual.html" as visual %}
-{% import "macros/spark.html" as spark %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -39,8 +35,8 @@
       {% for s in x.shift %}
       <article class="shift-card reveal-up">
         <p class="shift-card__figure">{{ s.figure }}</p>
-        {% if s.monitor %}{% set sdata = load_data(path="data/monitor.toml") %}{% set sind = sdata.indicator | filter(attribute="id", value=s.monitor) | first %}
-        <div class="shift-card__spark">{{ spark::spark(ind=sind, lang=lang, w=260, h=58, target_label="") }}</div>{% endif %}
+        {% if s.monitor %}{% set sdata = load_data(path="data/monitor.toml") %}{% set sind = [x for x in sdata.indicator if x.id == s.monitor] | first %}
+        <div class="shift-card__spark">{{ <spark.spark ind={sind} lang={lang} w={260} h={58} target_label="" /> }}</div>{% endif %}
         <h3 class="shift-card__title">{{ s.title }}</h3>
         <p class="shift-card__text">{{ s.text | safe }}</p>
         {% if s.source %}<p class="shift-card__src"><a href="{{ s.source_url }}" target="_blank" rel="noopener noreferrer">{{ s.source }}</a></p>{% endif %}
@@ -68,7 +64,7 @@
         <span class="outcome__n" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
         <h3 class="outcome__title">{{ o.title }}</h3>
         {% if visual_catalog.vision_outcomes is defined and loop.index0 < visual_catalog.vision_outcomes | length %}
-        {{ visual::scene(slot=visual_catalog.vision_outcomes[loop.index0], lang=lang) }}
+        {{ <visual.scene slot={visual_catalog.vision_outcomes[loop.index0]} lang={lang} /> }}
         {% endif %}
         <p class="outcome__text">{{ o.text }}</p>
       </li>
@@ -187,14 +183,14 @@
         <p class="target__goal">{{ t.goal }}</p>
         <p class="target__how">{{ t.how }}</p>
         {# where Switzerland stands today: sparkline (indicator) or status (milestone), linked to the monitor #}
-        {% if t.monitor %}{% set ind = mdata.indicator | filter(attribute="id", value=t.monitor) | first %}
+        {% if t.monitor %}{% set ind = [x for x in mdata.indicator if x.id == t.monitor] | first %}
         <a class="target__now" href="{{ mpage.permalink }}#mon-{{ ind.id }}" aria-label="{{ mpage.title }}: {{ ind.title[lang] }}">
-          {{ spark::spark(ind=ind, lang=lang, w=220, h=64, target_label=mpage.extra.target_label) }}
+          {{ <spark.spark ind={ind} lang={lang} w={220} h={64} target_label={mpage.extra?.target_label} /> }}
         </a>
-        {% elif t.milestone %}{% set ms = mdata.milestone | filter(attribute="id", value=t.milestone) | first %}
+        {% elif t.milestone %}{% set ms = [x for x in mdata.milestone if x.id == t.milestone] | first %}
         <a class="target__now target__now--ms ms--{{ ms.status | slugify }}" href="{{ mpage.permalink }}" title="{{ ms.text[lang] }}">
-          <span class="ms__status">{% if ms.status == "erreicht" %}{{ mpage.extra.status_done }}{% elif ms.status == "in Arbeit" %}{{ mpage.extra.status_progress }}{% else %}{{ mpage.extra.status_open }}{% endif %}</span>
-          <span class="target__asof">{{ mpage.extra.asof_label }} {{ ms.date }}</span>
+          <span class="ms__status">{% if ms.status == "erreicht" %}{{ mpage.extra?.status_done }}{% elif ms.status == "in Arbeit" %}{{ mpage.extra?.status_progress }}{% else %}{{ mpage.extra?.status_open }}{% endif %}</span>
+          <span class="target__asof">{{ mpage.extra?.asof_label }} {{ ms.date }}</span>
         </a>
         {% endif %}
       </li>

@@ -1,4 +1,4 @@
-{% macro render(pillars) %}
+{% component pillar_cards.render(pillars) %}
 <div class="bento-grid">
   {% for pillar in pillars %}
   <div class="{% if loop.index == 1 %}glass-card--featured{% else %}glass-card{% endif %} reveal-up reveal-delay-{{ loop.index }}">
@@ -8,4 +8,4 @@
   </div>
   {% endfor %}
 </div>
-{% endmacro %}
+{% endcomponent pillar_cards.render %}

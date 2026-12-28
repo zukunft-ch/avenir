@@ -1,13 +1,9 @@
 {% extends "base.html" %}
-{% import "macros/evidence.html" as evidence %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/visual.html" as visual %}
-{% import "macros/visual_guide.html" as visual_guide %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% if page.extra.faq is defined %}
-{{ jsonld::faqpage(faq_items=page.extra.faq) }}
+{{ <jsonld.faqpage faq_items={page.extra.faq} /> }}
 {% endif %}
 {% endblock %}
 
@@ -19,7 +15,7 @@
     {% if page.description %}
     <p class="page-hero__desc">{{ page.description }}</p>
     {% endif %}
-    {{ visual::hero(url=page.permalink, lang=lang) }}
+    {{ <visual.hero url={page.permalink} lang={lang} /> }}
   </div>
 </section>
 
@@ -76,7 +72,7 @@
   <div class="container container--narrow">
     <p class="eyebrow">{{ guide.eyebrow }}</p>
     <h2 id="dividend-title">{{ guide.title }}</h2>
-    {{ visual_guide::flow(steps=guide.steps, label=guide.title) }}
+    {{ <visual_guide.flow steps={guide.steps} label={guide.title} /> }}
     <p class="visual-guide-note">{{ guide.note }}</p>
   </div>
 </section>
@@ -338,7 +334,7 @@
   <div class="container container--narrow">
     <h2>{{ trans(key="lab_evidence_title", lang=lang) }}</h2>
     <p>{{ trans(key="lab_evidence_intro", lang=lang) }}</p>
-    {{ evidence::block(pillar="grundeinkommen", lang=lang) }}
+    {{ <evidence.block pillar="grundeinkommen" lang={lang} /> }}
   </div>
 </section>
 

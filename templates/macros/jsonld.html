@@ -1,14 +1,14 @@
 {# ---- Organization (PoliticalParty) — every page ---- #}
-{% macro organization() %}
+{% component jsonld.organization(@config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "PoliticalParty",
-  "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization",
+  "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization",
   "name": "Die Zukunft",
   "alternateName": ["Le Futur", "Il Futuro", "The Future"],
-  "url": "{{ config.base_url | trim_end_matches(pat='/') | safe }}",
-  "logo": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/favicon.svg",
+  "url": "{{ config.base_url | trim_end(pat='/') | safe }}",
+  "logo": "{{ config.base_url | trim_end(pat='/') | safe }}/favicon.svg",
   "email": "hey@die-zukunft.ch",
   "address": {
     "@type": "PostalAddress",
@@ -23,34 +23,34 @@
     "@type": "Place",
     "name": "Basel, Switzerland"
   },
-  "founder": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/menschen/#raffael-schneider" }
+  "founder": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/menschen/#raffael-schneider" }
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.organization %}
 
 {# ---- WebSite — every page ---- #}
-{% macro website(lang) %}
+{% component jsonld.website(lang, @config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#website",
+  "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#website",
   "name": "{% if lang == 'fr' %}Le Futur{% elif lang == 'it' %}Il Futuro{% elif lang == 'en' %}The Future{% else %}Die Zukunft{% endif %}",
-  "url": "{{ config.base_url | trim_end_matches(pat='/') | safe }}",
+  "url": "{{ config.base_url | trim_end(pat='/') | safe }}",
   "inLanguage": "{{ lang }}",
-  "publisher": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization" },
+  "publisher": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization" },
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "potentialAction": {
     "@type": "SearchAction",
-    "target": "{{ config.base_url | trim_end_matches(pat='/') | safe }}{% if lang != 'de' %}/{{ lang }}{% endif %}/#search={search_term_string}",
+    "target": "{{ config.base_url | trim_end(pat='/') | safe }}{% if lang != 'de' %}/{{ lang }}{% endif %}/#search={search_term_string}",
     "query-input": "required name=search_term_string"
   }
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.website %}
 
 {# ---- WebPage — every page ---- #}
-{% macro webpage(title, description, url, lang, keywords="") %}
+{% component jsonld.webpage(title, description, url, lang, keywords=[], @config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,8 +59,8 @@
   "description": {{ description | json_encode() | safe }},
   "url": {{ url | json_encode() | safe }},
   "inLanguage": "{{ lang }}",
-  "isPartOf": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#website" },
-  "publisher": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization" },
+  "isPartOf": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#website" },
+  "publisher": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization" },
   "mainEntityOfPage": {{ url | json_encode() | safe }},
   {% if keywords %}"keywords": {{ keywords | json_encode() | safe }},
   "about": [{% for k in keywords %}{ "@type": "Thing", "name": {{ k | json_encode() | safe }} }{% if not loop.last %}, {% endif %}{% endfor %}],
@@ -71,10 +71,10 @@
   "license": "https://creativecommons.org/licenses/by/4.0/"
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.webpage %}
 
 {# ---- BreadcrumbList — content pages (not homepage) ---- #}
-{% macro breadcrumb(title, url, lang) %}
+{% component jsonld.breadcrumb(title, url, lang, @config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -84,7 +84,7 @@
       "@type": "ListItem",
       "position": 1,
       "name": "{% if lang == 'fr' %}Accueil{% elif lang == 'it' %}Home{% elif lang == 'en' %}Home{% else %}Start{% endif %}",
-      "item": "{{ config.base_url | trim_end_matches(pat='/') | safe }}{% if lang != 'de' %}/{{ lang }}/{% else %}/{% endif %}"
+      "item": "{{ config.base_url | trim_end(pat='/') | safe }}{% if lang != 'de' %}/{{ lang }}/{% else %}/{% endif %}"
     },
     {
       "@type": "ListItem",
@@ -95,10 +95,10 @@
   ]
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.breadcrumb %}
 
 {# ---- ItemList — programm page (pillar listing) ---- #}
-{% macro itemlist(chapters, lang) %}
+{% component jsonld.itemlist(chapters, lang) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -118,10 +118,10 @@
   ]
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.itemlist %}
 
 {# ---- ContactPage — kontakt page ---- #}
-{% macro contactpage(url, lang) %}
+{% component jsonld.contactpage(url, lang, @config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -130,14 +130,14 @@
   "url": {{ url | json_encode() | safe }},
   "mainEntity": {
     "@type": "Organization",
-    "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization"
+    "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization"
   }
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.contactpage %}
 
 {# ---- FAQPage — grundeinkommen template ---- #}
-{% macro faqpage(faq_items) %}
+{% component jsonld.faqpage(faq_items) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -156,10 +156,10 @@
   ]
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.faqpage %}
 
 {# ---- NewsArticle — dated posts (Aktuelles) ---- #}
-{% macro article(page, lang) %}
+{% component jsonld.article(page, lang, @config) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -167,15 +167,15 @@
   "headline": {{ page.title | json_encode() | safe }},
   "description": {{ page.description | default(value="") | json_encode() | safe }},
   "datePublished": "{{ page.date }}",
-  "dateModified": "{{ page.updated | default(value=page.date) }}",
+  "dateModified": "{{ page.updated or page.date }}",
   "inLanguage": "{{ lang }}",
   "url": {{ page.permalink | json_encode() | safe }},
   "mainEntityOfPage": {{ page.permalink | json_encode() | safe }},
   {% if page.extra.og_image %}"image": "{{ get_url(path=page.extra.og_image) }}",{% endif %}
-  "author": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization" },
-  "publisher": { "@id": "{{ config.base_url | trim_end_matches(pat='/') | safe }}/#organization" },
+  "author": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization" },
+  "publisher": { "@id": "{{ config.base_url | trim_end(pat='/') | safe }}/#organization" },
   "isAccessibleForFree": true,
   "license": "https://creativecommons.org/licenses/by/4.0/"
 }
 </script>
-{% endmacro %}
+{% endcomponent jsonld.article %}

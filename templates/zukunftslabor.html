@@ -1,12 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/icons.html" as icons %}
-{% import "macros/notecard.html" as notecard %}
-{% import "macros/spark.html" as spark %}
-{% import "macros/visual.html" as visual %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=section.title, url=section.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={section.title} url={section.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -17,7 +12,7 @@
     {% if section.description %}
     <p class="page-hero__desc">{{ section.description }}</p>
     {% endif %}
-    {{ visual::hero(url=section.permalink, lang=lang) }}
+    {{ <visual.hero url={section.permalink} lang={lang} /> }}
   </div>
 </section>
 
@@ -29,13 +24,13 @@
       {% for area in section.extra.areas %}
       {% if area.active %}
       <a class="glass-card lab-area-card" href="{{ get_url(path=area.link, lang=lang) }}">
-        <span class="glass-card__icon">{{ icons::icon(name=area.icon) }}</span>
+        <span class="glass-card__icon">{{ <icons.icon name={area.icon} /> }}</span>
         <h2 class="glass-card__title">{{ area.title }}</h2>
         <p class="glass-card__text">{{ area.text }}</p>
       </a>
       {% else %}
       <div class="glass-card lab-area-card lab-area-card--coming-soon">
-        <span class="glass-card__icon">{{ icons::icon(name=area.icon) }}</span>
+        <span class="glass-card__icon">{{ <icons.icon name={area.icon} /> }}</span>
         <h2 class="glass-card__title">{{ area.title }}</h2>
         <p class="glass-card__text">{{ area.text }}</p>
         <span class="lab-badge lab-badge--muted">{{ trans(key="lab_coming_soon", lang=lang) }}</span>
@@ -53,9 +48,9 @@
 <section class="canvas canvas--content" aria-label="{{ trans(key='lab_latest_notes', lang=lang) }}">
   <div class="container">
     <p class="eyebrow">{{ trans(key="lab_featured", lang=lang) }}</p>
-    {{ notecard::card(page=notizen_section.pages | first, lang=lang, size="xl") }}
+    {{ <notecard.card page={notizen_section.pages | first} lang={lang} size="xl" /> }}
     <div class="notes-grid notes-grid--more">
-      {% for page in notizen_section.pages | slice(start=1, end=5) %}{{ notecard::card(page=page, lang=lang) }}{% endfor %}
+      {% for page in notizen_section.pages[1:5] %}{{ <notecard.card page={page} lang={lang} /> }}{% endfor %}
     </div>
     <div class="notes-more"><a class="btn btn--outline" href="{{ notizen_section.permalink }}">{{ trans(key="lab_all_notes", lang=lang) }} ({{ notizen_section.pages | length }})</a></div>
   </div>
@@ -74,11 +69,11 @@
     </header>
     <div class="glance">
       {% for id in ["robot_density", "egdi_rank", "public_ai_compute"] %}
-      {% set ind = mdata.indicator | filter(attribute="id", value=id) | first %}{% set latest = ind.series | last %}
+      {% set ind = [x for x in mdata.indicator if x.id == id] | first %}{% set latest = ind.series | last %}
       <a class="glance__tile" href="{{ mpage.permalink }}#mon-{{ ind.id }}">
         <span class="glance__value">{% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value }}{% endif %}</span>
         <span class="glance__label">{{ ind.title[lang] }}</span>
-        {{ spark::spark(ind=ind, lang=lang, w=300, h=70, target_label=mpage.extra.target_label) }}
+        {{ <spark.spark ind={ind} lang={lang} w={300} h={70} target_label={mpage.extra?.target_label} /> }}
       </a>
       {% endfor %}
     </div>

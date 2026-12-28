@@ -1,8 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -27,10 +26,10 @@
     <time class="lab-category" style="display: block; margin-top: 1rem;" datetime="{{ page.date }}">{{ page.date | date(format="%d.%m.%Y") }}</time>
     {% endif %}
     {% if page.extra.review %}
-    <p class="review review--{{ page.extra.review.status }}">
-      <span class="review__status">{{ trans(key="lab_status_" ~ page.extra.review.status, lang=lang) }}</span>
-      <span class="review__date">{{ trans(key="lab_review_checked", lang=lang) }} {{ page.extra.review.checked | date(format="%d.%m.%Y") }}</span>
-      {% if page.extra.review.note %}<span class="review__note">{{ page.extra.review.note }}</span>{% endif %}
+    <p class="review review--{{ page.extra.review?.status }}">
+      <span class="review__status">{{ trans(key="lab_status_" ~ page.extra.review?.status, lang=lang) }}</span>
+      <span class="review__date">{{ trans(key="lab_review_checked", lang=lang) }} {{ page.extra.review?.checked | date(format="%d.%m.%Y") }}</span>
+      {% if page.extra.review?.note %}<span class="review__note">{{ page.extra.review?.note }}</span>{% endif %}
       {% if page.extra.changelog %}<a class="review__log" href="#changelog">{{ trans(key="lab_changelog", lang=lang) }} ({{ page.extra.changelog | length }})</a>{% endif %}
     </p>
     {% endif %}

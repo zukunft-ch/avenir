@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% import "macros/jsonld.html" as jsonld %}
-{% import "macros/spark.html" as spark %}
 
 {% block head_extra %}
-{{ jsonld::breadcrumb(title=page.title, url=page.permalink, lang=lang) }}
+{{ <jsonld.breadcrumb title={page.title} url={page.permalink} lang={lang} /> }}
 {% endblock %}
 
 {% block content %}
@@ -42,13 +40,13 @@
           <p class="mon__unit">{{ ind.unit[lang] }}</p>
         </header>
         <p class="mon__value">
-          {% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | as_str | replace(from=".", to=dec) }}{% endif %}
+          {% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | str | replace(from=".", to=dec) }}{% endif %}
           <span class="mon__year">{{ latest.year | int }}</span>
         </p>
-        <div class="mon__spark">{{ spark::spark(ind=ind, lang=lang, target_label=page.extra.target_label) }}</div>
+        <div class="mon__spark">{{ <spark.spark ind={ind} lang={lang} target_label={page.extra.target_label} /> }}</div>
         <dl class="mon__facts">
-          {% if ind.series | length > 1 %}<div><dt>{{ page.extra.since_label }} {{ first.year | int }}</dt><dd>{% if first.value >= 1000 %}{{ first.value | num_format(locale="de-CH") }}{% else %}{{ first.value | as_str | replace(from=".", to=dec) }}{% endif %} → {% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | as_str | replace(from=".", to=dec) }}{% endif %}</dd></div>{% endif %}
-          {% if ind.target %}<div class="mon__goal"><dt>{{ page.extra.target_label }}</dt><dd>{{ ind.target.label[lang] }}</dd></div>{% endif %}
+          {% if ind.series | length > 1 %}<div><dt>{{ page.extra.since_label }} {{ first.year | int }}</dt><dd>{% if first.value >= 1000 %}{{ first.value | num_format(locale="de-CH") }}{% else %}{{ first.value | str | replace(from=".", to=dec) }}{% endif %} → {% if latest.value >= 1000 %}{{ latest.value | num_format(locale="de-CH") }}{% else %}{{ latest.value | str | replace(from=".", to=dec) }}{% endif %}</dd></div>{% endif %}
+          {% if ind.target %}<div class="mon__goal"><dt>{{ page.extra.target_label }}</dt><dd>{{ ind.target?.label[lang] }}</dd></div>{% endif %}
           {% if ind.compare %}<div><dt>{{ page.extra.compare_label }}</dt><dd>{% for c in ind.compare %}{{ c.label }} {{ c.value | num_format(locale="de-CH") }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>{% endif %}
         </dl>
         {% if ind.note %}<p class="mon__note">{{ ind.note[lang] }}</p>{% endif %}
@@ -56,7 +54,7 @@
           {% set srcurl = ind.url | default(value=latest.url | default(value="")) %}
           {% if srcurl %}<a href="{{ srcurl }}" target="_blank" rel="noopener noreferrer">{{ ind.source }}</a>{% else %}{{ ind.source }}{% endif %}
           {% if ind.next %} · {{ page.extra.next_label }}: {{ ind.next }}{% endif %}
-          {% if ind.series | filter(attribute="uncertain", value=true) | length > 0 %} · <span class="mon__legend-unc">○ {{ page.extra.uncertain_label }}</span>{% endif %}
+          {% if [x for x in ind.series if x.uncertain == true] | length > 0 %} · <span class="mon__legend-unc">○ {{ page.extra.uncertain_label }}</span>{% endif %}
         </p>
         {% if ind.pillar %}<a class="mon__pillar" href="{{ get_url(path='@/' ~ ind.pillar ~ '.md', lang=lang) }}">{{ page.extra.pillar_label }} →</a>{% endif %}
       </article>

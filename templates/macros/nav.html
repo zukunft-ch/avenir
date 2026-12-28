@@ -1,22 +1,21 @@
-{% import "macros/brand.html" as brandmark %}
 {# ---- Skip link ---- #}
-{% macro skip_link(lang) %}
+{% component nav.skip_link(lang) %}
 <a class="skip-link" href="#main">{{ trans(key="skip_to_content", lang=lang) }}</a>
-{% endmacro %}
+{% endcomponent nav.skip_link %}
 
 {# ---- Top bar: brand · primary links · pins · join · menu ---- #}
-{% macro topnav(lang) %}
+{% component nav.topnav(lang, @current_url="") %}
 {% set links = ["@/vision.md|nav_vision", "@/manifest.md|nav_manifest", "@/programm.md|nav_programm", "@/zukunftslabor/_index.md|nav_zukunftslabor", "@/aktuelles/_index.md|nav_aktuelles"] %}
 <nav class="topnav" id="topnav" aria-label="Main navigation">
   <a class="topnav__brand" href="{{ get_url(path='@/_index.md', lang=lang) }}" aria-label="{{ trans(key='nav_home', lang=lang) }}">
     <span class="topnav__logo" id="topnav-logo"><canvas class="topnav__logo-canvas" id="topnav-mesh" aria-hidden="true"></canvas></span>
-    <span class="topnav__wordmark wm">{{ brandmark::wordmark(lang=lang) }}</span>
+    <span class="topnav__wordmark wm">{{ <brand.wordmark lang={lang} /> }}</span>
   </a>
   <div class="topnav__links">
     {% for item in links %}
     {% set l = item | split(pat="|") %}
     {% set u = get_url(path=l[0], lang=lang) %}
-    {% set active = current_url is defined and current_url is starting_with(u) %}
+    {% set active = current_url is defined and current_url is starting_with(pat=u) %}
     <a class="topnav__link{% if active %} is-active{% endif %}" href="{{ u }}"{% if active %} aria-current="page"{% endif %}>{{ trans(key=l[1], lang=lang) }}</a>
     {% endfor %}
   </div>
@@ -49,10 +48,10 @@
   </div>
 </aside>
 <div class="pins-toast" id="pins-toast" role="status" aria-live="polite"></div>
-{% endmacro %}
+{% endcomponent nav.topnav %}
 
 {# ---- Command overlay (glassmorphic panel) ---- #}
-{% macro command_overlay(lang) %}
+{% component nav.command_overlay(lang, @page={}, @section={}) %}
 <div class="overlay-backdrop" id="overlay-backdrop" aria-hidden="true"></div>
 <div class="command-overlay" id="command-overlay" aria-hidden="true" role="dialog" aria-label="{{ trans(key='aria_menu', lang=lang) }}">
   <div class="command-overlay__inner">
@@ -111,13 +110,13 @@
         <div class="lang-switch" role="navigation" aria-label="{{ trans(key='aria_language', lang=lang) }}">
           {# Build translation URL map from page/section translations #}
           {% set_global lang_urls = [] %}
-          {% if page is defined and page.translations is defined %}
+          {% if page.translations is defined %}
             {% for t in page.translations %}
-              {% set_global lang_urls = lang_urls | concat(with=[t]) %}
+              {% set_global lang_urls = [...lang_urls, t] %}
             {% endfor %}
-          {% elif section is defined and section.translations is defined %}
+          {% elif section.translations is defined %}
             {% for t in section.translations %}
-              {% set_global lang_urls = lang_urls | concat(with=[t]) %}
+              {% set_global lang_urls = [...lang_urls, t] %}
             {% endfor %}
           {% endif %}
           {% set langs = ["de", "fr", "it", "en"] %}
@@ -131,9 +130,9 @@
               {% endfor %}
               {% if l == "de" and target_url == "" %}
                 {# Default language: derive from current URL #}
-                {% if page is defined %}
+                {% if page.permalink is defined %}
                   {% set_global target_url = page.permalink | replace(from="/fr/", to="/") | replace(from="/it/", to="/") | replace(from="/en/", to="/") %}
-                {% elif section is defined %}
+                {% elif section.permalink is defined %}
                   {% set_global target_url = section.permalink | replace(from="/fr/", to="/") | replace(from="/it/", to="/") | replace(from="/en/", to="/") %}
                 {% else %}
                   {% set_global target_url = "/" %}
@@ -155,4 +154,4 @@
 
   </div>
 </div>
-{% endmacro %}
+{% endcomponent nav.command_overlay %}
